@@ -1,0 +1,32 @@
+id: SIG-005
+name: C2 Beaconing Behaviour
+category: beaconing
+severity: high
+mitre_technique: T1071
+mitre_tactic: Command and Control
+description: >
+  A host is making periodic, regular connections to a remote server — the hallmark
+  of malware checking in with its command-and-control infrastructure. The regularity
+  (low jitter) distinguishes it from human-generated traffic, which is irregular.
+logic:
+  type: beaconing
+  group_by: [src_ip, dst_ip, dst_port]
+  min_occurrences: 5
+  max_jitter_coefficient: 0.15     # std_dev / mean of inter-connection intervals
+  window_seconds: 3600             # look at a 1-hour window
+investigator_summary: >
+  Host {src_ip} made {count} connections to {dst_ip}:{dst_port} at intervals of
+  approximately {interval_seconds:.0f} seconds (jitter: {jitter_pct:.1f}%).
+  This highly regular pattern is characteristic of malware beaconing to a C2 server.
+recommended_action: >
+  Block outbound connections to {dst_ip}:{dst_port} at the firewall.
+  Isolate and forensically image the source host.
+  Check threat intelligence databases for {dst_ip} and its associated domain.
+  Capture beacon payloads if unencrypted to identify the malware family.
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - dst_port
+  - beacon_interval_s
+  - jitter_coefficient
+  - connection_count

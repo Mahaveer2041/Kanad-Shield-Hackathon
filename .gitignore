@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+backend/venv/
+venv/
+
+# Environment files (contain secrets)
+.env
+*.env
+
+# PCAP files and analysis caches (large files)
+backend/pcap_store/*.pcap
+backend/pcap_store/*.pcapng
+backend/pcap_store/*.cap
+backend/pcap_store/*.json
+backend/saved_models/
+
+# ML training datasets (large — download from CIC-IDS2017 separately)
+backend/ml_datasets/*.csv
+backend/ml_datasets/*.txt
+backend/ml_datasets/*.pcap
+
+# GeoIP database (download from MaxMind separately)
+backend/GeoLite2-City.mmdb
+backend/GeoLite2-Country.mmdb
+
+# Runtime database
+backend/*.db
+backend/*.sqlite
+
+# Generated PDFs
+*.pdf
+generate_roadmap.py
+
+# Logs
+*.log
+logs/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+postgres_data/
+redis_data/

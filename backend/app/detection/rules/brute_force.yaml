@@ -1,0 +1,30 @@
+id: SIG-002
+name: Brute Force Authentication Attack
+category: brute_force
+severity: high
+mitre_technique: T1110
+mitre_tactic: Credential Access
+description: >
+  Repeated failed authentication attempts detected from a single source IP.
+  Applies to SSH (port 22), FTP (port 21), HTTP/S (401/403 responses),
+  RDP (port 3389), and SMTP AUTH.
+logic:
+  type: threshold
+  group_by: [src_ip, dst_port]
+  count: failed_auth_packets
+  window_seconds: 60
+  threshold: 10
+  ports: [21, 22, 25, 80, 443, 3389, 587]
+investigator_summary: >
+  Host {src_ip} made {count} failed authentication attempts against {dst_ip}:{dst_port}
+  in 60 seconds. This is consistent with an automated credential stuffing or brute force attack.
+recommended_action: >
+  Block the source IP at the perimeter firewall. Verify whether the target account
+  was compromised. Enforce account lockout and multi-factor authentication policies.
+  Preserve authentication logs as evidence.
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - dst_port
+  - attempt_count
+  - targeted_usernames

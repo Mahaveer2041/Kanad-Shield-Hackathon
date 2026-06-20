@@ -1,0 +1,45 @@
+id: SIG-003
+name: DNS Tunneling / Covert DNS Channel
+category: dns_tunneling
+severity: critical
+mitre_technique: T1071.004
+mitre_tactic: Command and Control
+description: >
+  Data exfiltration or C2 communication concealed inside DNS queries.
+  Attackers encode binary data in subdomain labels to bypass firewalls
+  that permit DNS traffic. Detected via high entropy query strings,
+  unusually long domain names, and abnormal query frequency.
+logic:
+  type: composite
+  conditions:
+    - field: query_entropy
+      operator: ">"
+      value: 3.5
+    - field: query_length
+      operator: ">"
+      value: 50
+    - field: longest_label
+      operator: ">"
+      value: 20
+  match: any
+  also_check:
+    - type: rate
+      field: dns_queries
+      group_by: src_ip
+      window_seconds: 60
+      threshold: 100
+investigator_summary: >
+  Host {src_ip} is sending DNS queries with unusually high entropy ({entropy:.2f} bits)
+  and long subdomain labels ({query_length} chars) to {query_name}.
+  This pattern strongly indicates data is being tunnelled through DNS to a covert C2 server.
+recommended_action: >
+  Immediately block DNS queries to {query_name} and related domains at the DNS resolver.
+  Isolate the source host. Capture and preserve all DNS traffic from this host.
+  Perform memory forensics on the source host to identify malware responsible.
+  Check for exfiltrated data by correlating DNS query payloads.
+ioc_fields:
+  - src_ip
+  - query_name
+  - query_entropy
+  - query_length
+  - query_frequency

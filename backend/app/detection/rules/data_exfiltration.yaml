@@ -1,0 +1,39 @@
+id: SIG-004
+name: Data Exfiltration Detected
+category: data_exfiltration
+severity: critical
+mitre_technique: T1048
+mitre_tactic: Exfiltration
+description: >
+  Unusually large volume of outbound data transferred to an external IP address.
+  May indicate an insider threat copying data out, or malware exfiltrating sensitive
+  files after a compromise. Detected via asymmetric flow ratio and total byte volume.
+logic:
+  type: composite
+  conditions:
+    - field: fwd_bytes
+      operator: ">"
+      value: 10000000      # 10 MB outbound in a single flow
+    - field: fwd_bwd_ratio
+      operator: ">"
+      value: 10.0          # outbound >> inbound (not a download)
+    - field: dst_ip
+      operator: is_external
+  match: all
+investigator_summary: >
+  Host {src_ip} transferred {fwd_bytes_human} of data to external IP {dst_ip}
+  over {protocol} port {dst_port}. The outbound-to-inbound ratio was {ratio:.1f}:1,
+  which is abnormal for normal browsing and consistent with data exfiltration.
+recommended_action: >
+  Capture and preserve the full PCAP for this flow immediately.
+  Identify what data was transferred — check FTP/HTTP payloads if unencrypted.
+  Determine what sensitive files the source host had access to.
+  Notify the data protection officer and initiate incident response procedures.
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - dst_port
+  - protocol
+  - fwd_bytes
+  - fwd_bwd_ratio
+  - dst_country

@@ -1,0 +1,36 @@
+id: SIG-015
+name: Kerberoasting / AS-REP Roasting
+category: lateral_movement
+severity: high
+mitre_technique: T1558.003
+mitre_tactic: Credential Access
+description: >
+  Kerberos TGS-REQ requests for Service Principal Names (SPNs) detected from
+  a non-service account, consistent with a Kerberoasting attack. The attacker
+  requests service tickets for SPN-registered accounts, then performs offline
+  brute-force cracking of the RC4-encrypted ticket to recover service account passwords.
+logic:
+  type: composite
+  conditions:
+    - field: dst_port
+      operator: in
+      value: [88, 389, 636]
+    - field: payload
+      operator: regex_match
+      value: "(MSSQLSvc|HTTP|cifs|ldap|host)/[^@]+@"
+  match: all
+investigator_summary: >
+  Host {src_ip} requested Kerberos service tickets (TGS) from domain controller
+  {dst_ip}:{dst_port} for multiple Service Principal Names. This is the first
+  step of Kerberoasting — the tickets will be extracted and cracked offline
+  to recover service account passwords. Tools: Rubeus, Impacket GetUserSPNs.py.
+recommended_action: >
+  Immediately audit all service accounts with SPNs for weak passwords.
+  Enable AES-256 encryption for Kerberos tickets (eliminates RC4 weakness).
+  Monitor for TGS-REQ volume spikes. Investigate {src_ip} for Impacket,
+  Rubeus, or PowerView usage. Consider gMSA (Group Managed Service Accounts).
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - spn_list
+  - ticket_count

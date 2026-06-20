@@ -1,0 +1,41 @@
+id: SIG-007
+name: DDoS / Flood Attack
+category: ddos
+severity: critical
+mitre_technique: T1498
+mitre_tactic: Impact
+description: >
+  A target host is receiving an extremely high rate of packets or bytes from multiple
+  source IPs. Covers SYN flood, UDP flood, ICMP flood, and HTTP flood variants.
+  Can indicate both an incoming DDoS or an infected internal host participating in one.
+logic:
+  type: composite
+  conditions:
+    - type: rate
+      field: packets
+      group_by: dst_ip
+      window_seconds: 10
+      threshold: 1000         # 1000 pps to a single host
+    - type: rate
+      field: bytes
+      group_by: dst_ip
+      window_seconds: 10
+      threshold: 10000000     # 10 MB/s to a single host
+    - field: syn_count
+      operator: ">"
+      value: 500              # SYN flood (many SYN, few ACK)
+  match: any
+investigator_summary: >
+  Host {dst_ip} is receiving {pps:.0f} packets/second ({mbps:.1f} Mbps) from {src_count}
+  distinct source IPs. This volume is consistent with a Distributed Denial of Service attack.
+recommended_action: >
+  Engage upstream ISP for traffic scrubbing or black-hole routing of attack traffic.
+  Identify participating source IPs and notify their ISPs.
+  Document the attack timeline and traffic volume for legal proceedings.
+  Determine whether an internal host is also participating in the attack.
+ioc_fields:
+  - dst_ip
+  - packets_per_second
+  - mbps
+  - src_ip_count
+  - dominant_protocol

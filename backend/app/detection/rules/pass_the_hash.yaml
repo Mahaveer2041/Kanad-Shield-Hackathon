@@ -1,0 +1,41 @@
+id: SIG-014
+name: Pass-the-Hash / NTLM Relay Attack
+category: lateral_movement
+severity: critical
+mitre_technique: T1550.002
+mitre_tactic: Defense Evasion
+description: >
+  NTLM authentication detected between internal hosts on an administrative port
+  (SMB/WinRM), consistent with a Pass-the-Hash or NTLM Relay attack. Attackers
+  use captured NTLM password hashes to authenticate to other systems without
+  knowing the cleartext password, enabling lateral movement across the network.
+logic:
+  type: composite
+  conditions:
+    - field: dst_port
+      operator: in
+      value: [445, 139, 5985, 5986]
+    - field: auth_header
+      operator: contains
+      value: "NTLM"
+    - field: src_ip
+      operator: is_internal
+    - field: dst_ip
+      operator: is_internal
+  match: all
+investigator_summary: >
+  Host {src_ip} authenticated to {dst_ip}:{dst_port} using NTLM. Between internal
+  hosts on SMB/WinRM, this pattern indicates potential credential relay attack.
+  The attacker may be using tools like Responder, ntlmrelayx, or Impacket to
+  capture and relay NTLM challenges.
+recommended_action: >
+  Enable SMB Signing on all Windows hosts (Group Policy). Disable NTLMv1 and
+  enforce NTLMv2. Consider disabling NTLM entirely in favor of Kerberos.
+  Investigate {src_ip} for credential dumping tools (Mimikatz, secretsdump).
+  Check for Responder or similar LLMNR/NBT-NS poisoning on the network.
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - dst_port
+  - auth_method
+  - ntlm_hash_indicator

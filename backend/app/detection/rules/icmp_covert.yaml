@@ -1,0 +1,39 @@
+id: SIG-006
+name: ICMP Covert Channel
+category: icmp_covert_channel
+severity: high
+mitre_technique: T1095
+mitre_tactic: Command and Control
+description: >
+  Data being concealed in ICMP packet payloads. Standard ping packets have an 8-byte
+  header with a small fixed payload. Oversized ICMP payloads, high ICMP frequency,
+  or non-standard ICMP types indicate a covert channel (e.g. ptunnel, icmptunnel tools).
+logic:
+  type: composite
+  conditions:
+    - field: protocol
+      operator: "=="
+      value: ICMP
+    - field: pkt_len_mean
+      operator: ">"
+      value: 100           # standard ping payload is 56 bytes + 8 byte header = 64 bytes
+    - type: rate
+      field: icmp_packets
+      group_by: src_ip
+      window_seconds: 60
+      threshold: 50
+  match: any
+investigator_summary: >
+  Host {src_ip} sent ICMP packets with an average payload size of {pkt_len_mean:.0f} bytes
+  to {dst_ip}. Standard ICMP echo requests are 64 bytes; oversized payloads indicate
+  data may be hidden within these packets.
+recommended_action: >
+  Block ICMP traffic between {src_ip} and {dst_ip} at the perimeter.
+  Extract and analyse ICMP payloads from the captured packets.
+  Identify whether a known tunnelling tool (ptunnel, icmptunnel) is in use.
+  Forensically examine {src_ip} for the presence of tunnelling software.
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - avg_payload_size
+  - icmp_rate_per_minute

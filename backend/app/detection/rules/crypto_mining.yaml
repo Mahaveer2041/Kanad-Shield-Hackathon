@@ -1,0 +1,37 @@
+id: SIG-011
+name: Cryptocurrency Mining (Cryptojacking)
+category: crypto_mining
+severity: high
+mitre_technique: T1496
+mitre_tactic: Impact
+description: >
+  Host is communicating with cryptocurrency mining pool infrastructure using the
+  Stratum protocol or connecting to known mining pool domains/IPs. This indicates
+  unauthorized use of system resources (CPU/GPU) for crypto mining — cryptojacking.
+logic:
+  type: composite
+  conditions:
+    - field: dst_port
+      operator: in
+      value: [3333, 4444, 5555, 7777, 8888, 9999, 14444, 45700, 3256]
+    - field: payload
+      operator: contains
+      value: "mining.subscribe"
+    - field: dst_domain
+      operator: contains_any
+      value: ["pool.", "minexmr", "nanopool", "xmrpool", "moneroocean"]
+  match: any
+investigator_summary: >
+  Host {src_ip} connected to {dst_ip}:{dst_port} — a known cryptocurrency
+  mining pool endpoint. The host's CPU/GPU resources are being used for
+  unauthorized crypto mining, likely due to malware (XMRig, CGMiner, etc.)
+  or malicious JavaScript in the browser.
+recommended_action: >
+  Isolate {src_ip} immediately. Scan for cryptominer processes (xmrig, cgminer,
+  nicehash). Block outbound TCP ports 3333/4444/8888/9999 at perimeter firewall.
+  If browser-based, check for malicious browser extensions or compromised websites.
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - dst_port
+  - mining_protocol

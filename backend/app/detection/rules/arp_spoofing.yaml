@@ -1,0 +1,29 @@
+id: SIG-012
+name: ARP Spoofing / Cache Poisoning
+category: arp_spoofing
+severity: high
+mitre_technique: T1557.002
+mitre_tactic: Credential Access
+description: >
+  Gratuitous ARP or ARP reply detected where the sender IP matches the target IP,
+  or where a host is claiming an IP address belonging to another known host.
+  ARP spoofing is the primary technique used in man-in-the-middle attacks on
+  local networks, enabling credential theft and traffic interception.
+logic:
+  type: arp_gratuitous
+  condition: sender_ip == target_ip
+investigator_summary: >
+  Host {sender_ip} sent a gratuitous ARP packet claiming {target_ip}.
+  If {sender_ip} is not the legitimate owner of {target_ip}, this indicates
+  an ARP cache poisoning attack. All devices on the subnet may now be sending
+  traffic intended for the real host to the attacker's machine.
+recommended_action: >
+  Enable Dynamic ARP Inspection (DAI) on all managed switches. Configure static
+  ARP entries for critical infrastructure (default gateway, DNS servers).
+  Identify the physical port of {sender_ip} and investigate the device.
+  Check ARP tables on all hosts for unexpected MAC-IP mappings.
+ioc_fields:
+  - sender_ip
+  - sender_mac
+  - target_ip
+  - arp_operation

@@ -1,0 +1,47 @@
+id: SIG-009
+name: Insider Threat - Anomalous Internal Access
+category: insider_threat
+severity: high
+mitre_technique: T1078
+mitre_tactic: Initial Access / Persistence
+description: >
+  An internal host is exhibiting behaviour inconsistent with its normal baseline:
+  accessing systems it has never contacted before, transferring large volumes of
+  data to unusual destinations, or operating outside its normal working hours.
+  Insider threats are the hardest to detect with signatures alone — ML model
+  provides the primary detection here.
+logic:
+  type: ml_primary
+  ml_model: isolation_forest
+  also_check:
+    - type: time_window
+      description: Access outside 08:00-20:00 local time
+      field: hour_of_day
+      operator: outside
+      value: [8, 20]
+    - type: threshold
+      description: Access to new internal hosts never seen before
+      field: new_dst_ip_count
+      window_days: 7
+      threshold: 10
+    - type: threshold
+      description: Large data volume to internal file server
+      field: fwd_bytes
+      operator: ">"
+      value: 50000000      # 50 MB
+investigator_summary: >
+  Internal host {src_ip} exhibited anomalous behaviour: {anomaly_reason}.
+  The anomaly score was {anomaly_score:.3f} (threshold: 0.1).
+  This may indicate an insider threat, compromised internal credential, or policy violation.
+recommended_action: >
+  Review the user account associated with {src_ip} against HR records.
+  Examine what data was accessed and whether it was authorised.
+  Correlate with physical access logs for the time period.
+  Interview the employee and preserve all digital evidence before confronting.
+  Notify legal counsel before any disciplinary action.
+ioc_fields:
+  - src_ip
+  - accessed_hosts
+  - bytes_transferred
+  - access_time
+  - anomaly_score

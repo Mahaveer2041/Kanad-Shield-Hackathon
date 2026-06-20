@@ -1,0 +1,36 @@
+id: CVE-2021-44228
+name: Log4Shell Exploitation Attempt
+category: exploit_attempt
+severity: critical
+mitre_technique: T1190
+mitre_tactic: Initial Access
+description: >
+  Log4Shell (CVE-2021-44228) exploitation attempt detected. A JNDI injection
+  payload was found in HTTP request headers or body, targeting the Apache Log4j
+  library. This critical vulnerability (CVSS 10.0) allows unauthenticated remote
+  code execution on any server using Log4j 2.0–2.14. The attacker can execute
+  arbitrary code via LDAP, RMI, DNS, or CORBA callback chains.
+logic:
+  type: payload_match
+  patterns:
+    - "${jndi:"
+    - "jndi:ldap://"
+    - "jndi:rmi://"
+    - "jndi:dns://"
+  match: any
+investigator_summary: >
+  Source {src_ip} sent a Log4Shell payload to {dst_ip}:{dst_port}.
+  The payload contains JNDI expression syntax that triggers the vulnerable
+  Log4j library to make an outbound connection to an attacker-controlled server,
+  enabling remote code execution. The attacker may now have a reverse shell.
+recommended_action: >
+  CRITICAL INCIDENT: Patch Log4j to 2.17.1+ immediately on all Java applications.
+  As a temporary mitigation, set log4j2.formatMsgNoLookups=true or remove
+  JndiLookup class from classpath. Inspect {dst_ip} application logs for
+  outbound LDAP/RMI connections. Block {src_ip} at perimeter. Capture memory
+  image of target server for forensic analysis. Report under IT Act Section 70B.
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - payload_snippet
+  - jndi_url

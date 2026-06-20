@@ -1,0 +1,27 @@
+id: SIG-001
+name: Port Scan Detected
+category: port_scan
+severity: medium
+mitre_technique: T1046
+mitre_tactic: Discovery
+description: >
+  A single source IP contacted an unusually high number of distinct destination ports
+  within a short time window. This is a classic network reconnaissance technique used
+  to discover open services before launching a targeted attack.
+logic:
+  type: threshold
+  group_by: src_ip
+  count_distinct: dst_port
+  window_seconds: 60
+  threshold: 20
+investigator_summary: >
+  Host {src_ip} scanned {count} ports on the network in under 60 seconds.
+  This behaviour is consistent with automated reconnaissance tools such as Nmap.
+recommended_action: >
+  Isolate the source host immediately. Check whether the host is authorised to
+  perform network scans. Review what services were discovered and whether any
+  were subsequently exploited.
+ioc_fields:
+  - src_ip
+  - distinct_dst_ports
+  - scan_duration

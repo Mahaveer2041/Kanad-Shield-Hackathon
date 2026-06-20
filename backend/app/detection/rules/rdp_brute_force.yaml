@@ -1,0 +1,32 @@
+id: SIG-016
+name: RDP Brute Force Attack
+category: brute_force
+severity: high
+mitre_technique: T1110
+mitre_tactic: Credential Access
+description: >
+  Rapid repeated RDP (Remote Desktop Protocol) connection attempts from a single
+  source to a single target within a short time window, consistent with an
+  automated credential brute force attack against Windows Remote Desktop.
+logic:
+  type: rate
+  field: connections
+  group_by: [src_ip, dst_ip]
+  dst_port: 3389
+  window_seconds: 60
+  threshold: 10
+investigator_summary: >
+  Source {src_ip} made {count}+ RDP connections to {dst_ip}:3389 within 60
+  seconds. This rate is consistent with automated brute force tooling attempting
+  to guess Windows credentials via Remote Desktop. A successful login would give
+  the attacker full interactive access to the target system.
+recommended_action: >
+  Enable Network Level Authentication (NLA) on all RDP servers — this forces
+  authentication before a session is established. Implement Account Lockout Policy
+  (3-5 failed attempts). Consider moving RDP to a non-standard port and requiring
+  VPN/MFA. Block {src_ip} at firewall. Enable RDP Event Log monitoring (Event 4625).
+ioc_fields:
+  - src_ip
+  - dst_ip
+  - connection_count
+  - time_window

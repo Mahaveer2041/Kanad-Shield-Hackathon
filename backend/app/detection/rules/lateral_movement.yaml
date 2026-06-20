@@ -1,0 +1,42 @@
+id: SIG-010
+name: Lateral Movement / APT Internal Spread
+category: lateral_movement
+severity: critical
+mitre_technique: T1021
+mitre_tactic: Lateral Movement
+description: >
+  A host that has recently been involved in suspicious activity is now accessing
+  multiple other internal hosts via administrative protocols (SMB, RDP, SSH, WMI).
+  This is the hallmark of APT lateral movement — the attacker is pivoting from
+  a beachhead machine to spread deeper into the network.
+logic:
+  type: correlation
+  lookback_seconds: 3600
+  trigger: any_alert_on_src_ip
+  then_check:
+    - type: threshold
+      description: Same host connecting to multiple internal IPs on admin ports
+      group_by: src_ip
+      count_distinct: dst_ip
+      filter:
+        - protocol: TCP
+        - dst_port: [22, 445, 3389, 135, 139, 5985, 5986]
+        - dst_ip: is_internal
+      window_seconds: 300
+      threshold: 3
+investigator_summary: >
+  Host {src_ip} (previously alerted: {prior_alert}) is now connecting to {dst_ip_count}
+  internal hosts via administrative ports ({ports_list}) within 5 minutes.
+  This sequential internal spread is a strong indicator of APT lateral movement.
+recommended_action: >
+  This is a critical incident — escalate immediately to senior investigators.
+  Map all hosts {src_ip} has contacted and isolate the entire affected subnet.
+  Do NOT alert the suspect or shut down hosts — preserve forensic state.
+  Initiate a full incident response: memory capture, log preservation, network isolation.
+  Document all affected systems for the incident report and legal proceedings.
+ioc_fields:
+  - src_ip
+  - dst_ips
+  - admin_ports_used
+  - prior_alert_ids
+  - spread_duration_s
